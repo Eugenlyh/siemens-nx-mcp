@@ -1,15 +1,23 @@
 # Siemens NX MCP (current repaired entry points)
 
+[简体中文](README.current.zh-CN.md)
+
 This version connects a Codex stdio MCP server to a non-blocking .NET Remoting bridge inside NX 2412. `start_bridge.py` only loads the DLL and then returns, so NX does not remain stuck in a running journal. The old Python TCP journal bridge is retained only as a legacy reference.
 
 ## Install and register with Codex
 
+On Windows, have Siemens NX 2412, Python 3.11 or later, the 64-bit .NET Framework compiler, and Codex CLI with `codex.cmd` on `PATH`. Set `UGII_BASE_DIR` in the current PowerShell session to your NX installation root (the folder containing `NXBIN\managed`).
+
+Open PowerShell in the cloned `siemens-nx-mcp` folder, or replace the example path below with your clone location:
+
 ```powershell
-Set-Location "C:\path\to\CAD-Agent-Hub\MCP\UG"
+Set-Location "C:\path\to\siemens-nx-mcp"
 .\install_codex.ps1
 ```
 
 The script creates `.venv`, installs the SDK pinned in `requirements.txt`, builds the non-blocking remoting DLL/client, and registers a stdio server named `siemens-nx`. It refuses to overwrite an existing server with the same name.
+
+For manual stdio setup in a client that accepts `mcpServers` JSON, see [the example config](examples/mcp_config.example.json). Replace both example paths with your clone's absolute paths. The sample uses local Remoting on `127.0.0.1:48161`; the client port must match the NX bridge listener.
 
 ## Start the bridge in NX
 
@@ -62,10 +70,17 @@ Stop the bridge by closing NX, or explicitly unload `NXMcPRemotingServer.dll` wi
 
 ## Verification
 
+Run the unit tests and the stdio discovery check without a running NX session. The stdio check only initializes MCP and lists tools; it does not verify the bridge connection.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe .\stdio_smoke.py
-.\.venv\Scripts\python.exe .\stdio_live_e2e.py
+```
+
+With the bridge running and an NX work part open, run the read-only end-to-end check:
+
+```powershell
+.\.venv\Scripts\python.exe .\stdio_live_e2e.py --inspect-current
 ```
 
 For the workspace-scoped mutating end-to-end test:

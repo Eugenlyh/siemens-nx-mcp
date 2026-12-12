@@ -24,14 +24,18 @@
 
 ## 安装与 Codex 注册
 
-在 PowerShell 中运行：
+在 Windows 上准备 Siemens NX 2412、Python 3.11 或更高版本、64 位 .NET Framework 编译器，以及已安装的 Codex CLI（确保 PowerShell 能从 `PATH` 找到 `codex.cmd`）。在当前 PowerShell 会话中，将 `UGII_BASE_DIR` 设为 NX 安装根目录（包含 `NXBIN\managed` 的目录）。
+
+在克隆后的 `siemens-nx-mcp` 目录下打开 PowerShell，或将下面的示例路径替换成实际克隆位置：
 
 ```powershell
-Set-Location "C:\path\to\CAD-Agent-Hub\MCP\UG"
+Set-Location "C:\path\to\siemens-nx-mcp"
 .\install_codex.ps1
 ```
 
 脚本会创建项目内 `.venv`、安装 `requirements.txt` 中固定的 SDK、编译非阻塞 Remoting DLL/客户端，并注册名为 `siemens-nx` 的 stdio MCP。若同名服务已存在，脚本会停止，不会覆盖已有配置。
+
+如果在支持 `mcpServers` JSON 的客户端中手动配置 stdio，可参考[配置示例](examples/mcp_config.example.json)。其中两处示例路径均需替换为克隆目录下的实际绝对路径。示例使用本机 Remoting 地址 `127.0.0.1:48161`；客户端端口需与 NX 桥监听端口一致。
 
 ## 启动 NX 桥
 
@@ -65,10 +69,17 @@ Set-Location "C:\path\to\CAD-Agent-Hub\MCP\UG"
 
 ## 测试
 
+无需启动 NX 即可运行单元测试和 stdio 工具发现检查。后者只初始化 MCP 并列出工具，不验证 NX 桥连接。
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe .\stdio_smoke.py
-.\.venv\Scripts\python.exe .\stdio_live_e2e.py
+```
+
+启动 NX 桥并打开工作部件后，再运行只读端到端检查：
+
+```powershell
+.\.venv\Scripts\python.exe .\stdio_live_e2e.py --inspect-current
 ```
 
 需要创建受限工作区中的端到端测试部件时：

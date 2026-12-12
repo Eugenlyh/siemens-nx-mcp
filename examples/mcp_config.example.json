@@ -1,11 +1,12 @@
 {
   "mcpServers": {
     "nx": {
-      "command": "C:\\path\\to\\CAD-Agent-HUb\\MCP\\UG\\.venv\\Scripts\\python.exe",
-      "args": ["C:\\path\\to\\CAD-Agent-HUb\\MCP\\UG\\server.py"],
+      "command": "C:\\path\\to\\siemens-nx-mcp\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\siemens-nx-mcp\\server.py"],
       "env": {
         "NX_MCP_HOST": "127.0.0.1",
-        "NX_MCP_PORT": "48160",
+        "NX_MCP_TRANSPORT": "remoting",
+        "NX_MCP_REMOTING_PORT": "48161",
         "NX_MCP_TIMEOUT": "120",
         "NX_MCP_ALLOW_EXECUTE": "1"
       }
